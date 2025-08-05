@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Staff Dashboard</title>
+    <script>
+        function markCompleted(orderId) {
+            fetch("", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded",
+                    "X-CSRFToken": "{{ csrf_token }}"
+                },
+                body: "order_id=" + orderId
+            })
+                .then(response => {
+                    if (response.ok) {
+                        location.reload();
+                    }
+                });
+        }
+
+        setInterval(() => {
+            location.reload();
+        }, 10000); // Auto-refresh every 10 seconds
+    </script>
+</head>
+
+<body>
+    <h2>🧾 Pending Orders</h2>
+    {% for order in orders %}
+    <div style="border: 1px solid #ccc; padding: 10px; margin-bottom: 10px;">
+        <h4>📍 {{ order.table.name }} - 🕒 {{ order.created_at }}</h4>
+        <ul>
+            {% for item in order.orderitem_set.all %}
+            <li>{{ item.menu_item.name }} × {{ item.quantity }}</li>
+            {% endfor %}
+        </ul>
+        <button onclick="markCompleted({{ order.id }})">✅ Mark Completed</button>
+    </div>
+    {% empty %}
+    <p>No new orders</p>
+    {% endfor %}
+
+    <hr>
+    <h2>🧴 Room Requests</h2>
+    {% for req in requests %}
+    <p>📍 {{ req.table.name }} → {{ req.request_type }} at {{ req.requested_at }}</p>
+    {% empty %}
+    <p>No room service requests</p>
+    {% endfor %}
+</body>
+
+</html>

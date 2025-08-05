@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Order Menu - {{ table.name }}</title>
+</head>
+
+<body>
+    <h2>Welcome to {{ table.name }}</h2>
+    <form method="POST">
+        {% csrf_token %}
+        {% for category in categories %}
+        <h3>{{ category.name }}</h3>
+        <ul>
+            {% for item in items %}
+            {% if item.category == category %}
+            <li>
+                {{ item.name }} - ₹{{ item.price }}
+                <input type="number" name="item_{{ item.id }}" value="0" min="0">
+            </li>
+            {% endif %}
+            {% endfor %}
+        </ul>
+        {% endfor %}
+        <button type="submit">📥 Submit Order</button>
+    </form>
+
+    <hr>
+    <h3>🧴 Room Service Request</h3>
+    <form method="POST">
+        {% csrf_token %}
+        <label for="request_type">Select a request:</label>
+        <select name="request_type" required>
+            <option value="">-- Select --</option>
+            {% for item in room_request_items %}
+            <option value="{{ item.id }}">{{ item.name }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" name="room_request">📩 Send Request</button>
+    </form>
+</body>
+
+</html>
